@@ -1,0 +1,1245 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>منظّم بطولة شطرنج - Arena / Swiss</title>
+
+  <style>
+    :root{
+      --bg:#0b1020;
+      --card: rgba(255,255,255,.04);
+      --text:#e9ecff;
+      --muted:#aab2d6;
+      --border:rgba(255,255,255,.12);
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius:16px;
+      --focus: rgba(120,150,255,.55);
+      --rowHover: rgba(255,255,255,.03);
+
+      --btn:#1e2a55;
+      --btn2:#233164;
+      --danger:#7a2233;
+      --ok:#164a2d;
+    }
+
+    body{
+      margin:16px;
+      max-width:1200px;
+      font-family: system-ui,-apple-system,Segoe UI,Roboto,Arial;
+      background: var(--bg);
+      color: var(--text);
+    }
+    h1{font-size:20px;margin:0 0 6px}
+    h2{font-size:18px;margin:0 0 8px}
+    h3{font-size:16px;margin:0 0 8px}
+    .muted{color:var(--muted); font-size:14px}
+
+    .card{
+      background: var(--card);
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      padding:12px;
+      margin:10px 0;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(6px);
+    }
+
+    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    .between{justify-content:space-between}
+    .grid{display:grid; grid-template-columns: 1fr 1fr; gap:10px}
+    @media (max-width:980px){ .grid{grid-template-columns:1fr} }
+
+    input,select,button,textarea{
+      font-size:16px;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      outline:none;
+    }
+    textarea{min-height:110px; width:100%; resize:vertical}
+    input::placeholder,textarea::placeholder{color:rgba(233,236,255,.55)}
+    input:focus,select:focus,textarea:focus{border-color:var(--focus)}
+
+    button{
+      cursor:pointer;
+      background: linear-gradient(180deg, var(--btn2), var(--btn));
+      border-color: rgba(120,150,255,.25);
+      font-weight:800;
+    }
+    button:hover{filter:brightness(1.08)}
+    button:active{transform: translateY(1px)}
+    button.secondary{
+      background: rgba(255,255,255,.03);
+      border-color: var(--border);
+      font-weight:700;
+    }
+    button.danger{
+      background: linear-gradient(180deg, rgba(255,120,140,.25), rgba(0,0,0,0));
+      border-color: rgba(255,120,140,.35);
+    }
+    button.ok{
+      background: linear-gradient(180deg, rgba(80,255,170,.18), rgba(0,0,0,0));
+      border-color: rgba(80,255,170,.30);
+    }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:4px 12px;
+      border:1px solid var(--border);
+      border-radius:999px;
+      font-size:13px;
+      color:var(--muted);
+      background: rgba(255,255,255,.02);
+    }
+
+    .hint{
+      background: rgba(255,255,255,.03);
+      border:1px dashed rgba(255,255,255,.18);
+      border-radius:var(--radius);
+      padding:10px;
+    }
+
+    table{width:100%; border-collapse:collapse}
+    th,td{padding:10px 8px; border-bottom:1px solid var(--border); text-align:right; vertical-align:middle}
+    th{color:rgba(233,236,255,.78); font-weight:900}
+    tr:hover td{background: var(--rowHover)}
+
+    .scrollX{overflow:auto; -webkit-overflow-scrolling:touch}
+    .mini{font-size:14px; padding:8px 10px; border-radius:12px}
+    .hidden{display:none !important}
+    .badge{
+      display:inline-block;
+      padding:3px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      color: var(--muted);
+      font-size:13px;
+    }
+    .box{
+      border:1px solid var(--border);
+      border-radius:14px;
+      background: rgba(255,255,255,.02);
+      padding:10px;
+    }
+    .match{
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:10px;
+      background: rgba(255,255,255,.02);
+    }
+    code{background: rgba(0,0,0,.22); padding:2px 8px; border-radius:10px; border:1px solid rgba(255,255,255,.12)}
+    .adminHeader{
+      border: 1px solid rgba(255,120,140,.25);
+      background: rgba(255,120,140,.06);
+    }
+    @media (max-width:520px){
+      input,select,button{width:100%}
+    }
+
+    .modalBack{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.55);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:16px;
+      z-index:50;
+    }
+    .modal{
+      width:min(950px, 100%);
+      max-height: 85vh;
+      overflow:auto;
+      background: rgba(20,25,50,.95);
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:12px;
+    }
+  </style>
+
+  <!-- الثيم لازم بعد الستايل الأساسي -->
+  <style id="themeStyle"></style>
+</head>
+
+<body>
+  <h1>♟️ منظّم بطولة شطرنج</h1>
+  <div class="muted">كل شيء من لوحة المنظّم: إضافة اللاعبين + توليد المباريات + تسجيل النتائج + Swiss/Arena + ألوان.</div>
+
+  <div class="card adminHeader">
+    <div class="row between">
+      <h2 style="margin:0">واجهة المنظّم</h2>
+      <div class="pill">الدخول عبر PIN</div>
+    </div>
+
+    <div id="adminLoginBox" class="box">
+      <div class="row">
+        <input id="pinInput" type="password" placeholder="PIN" />
+        <button id="adminLoginBtn">دخول</button>
+        <button id="adminLogoutBtn" class="secondary hidden">خروج</button>
+      </div>
+      <div class="muted" style="margin-top:8px">
+        PIN الافتراضي أول مرة: 7623. بعد الدخول غيّره مباشرة.
+      </div>
+    </div>
+
+    <div id="adminPanel" class="hidden">
+
+      <div class="card" style="background: rgba(255,255,255,.02); box-shadow:none">
+        <div class="row between">
+          <h3 style="margin:0">إضافة متسابقين</h3>
+          <div class="row" style="margin:0">
+            <button id="copyPinsBtn" class="secondary mini">نسخ قائمة PIN</button>
+            <button id="exportCsvBtn" class="secondary mini">تصدير CSV</button>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:8px">
+          <input id="addName" placeholder="اسم اللاعب" />
+          <input id="addRating" type="number" min="0" step="10" placeholder="Rating (مثلا 1000)" />
+          <button id="addPlayerBtn" class="ok">إضافة</button>
+        </div>
+
+        <div class="hint muted" style="margin-top:10px">
+          تقدر تضيف دفعة واحدة (كل سطر: <code>الاسم,التصنيف</code>)
+          <div style="margin-top:8px"></div>
+          <textarea id="bulkText" placeholder="مثال:
+Ahmed,1200
+Sara,980
+Fahad,1500"></textarea>
+          <div class="row" style="margin-top:8px">
+            <button id="bulkAddBtn" class="ok">إضافة دفعة</button>
+            <button id="bulkClearBtn" class="secondary">مسح</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="background: rgba(255,255,255,.02); box-shadow:none">
+        <div class="row between">
+          <h3 style="margin:0">الإعدادات</h3>
+          <div class="row" style="margin:0">
+            <button id="saveSettingsBtn" class="ok mini">حفظ</button>
+            <button id="resetAllBtn" class="danger mini">تصفير كل شيء</button>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:8px">
+          <label class="pill">نظام البطولة:
+            <select id="systemSelect" class="mini">
+              <option value="arena">Arena</option>
+              <option value="swiss">Swiss</option>
+            </select>
+          </label>
+
+          <label class="pill">عدد جولات Swiss:
+            <input id="swissRoundsInput" class="mini" type="number" min="1" step="1" style="width:120px" />
+          </label>
+
+          <label class="pill">حد المتسابقين:
+            <input id="maxPlayersInput" class="mini" type="number" min="2" step="1" style="width:120px" />
+          </label>
+
+          <label class="pill">الستايل:
+            <select id="themeSelect" class="mini"></select>
+          </label>
+        </div>
+
+        <div class="row" style="margin-top:8px">
+          <label class="pill">Arena pairing:
+            <select id="pairingSelect" class="mini">
+              <option value="random">عشوائي</option>
+              <option value="rating">أقرب تصنيف</option>
+            </select>
+          </label>
+
+          <label class="pill">تكرار الخصم:
+            <select id="repeatPolicySelect" class="mini">
+              <option value="lastN">ممنوع آخر (فترة)</option>
+              <option value="never">ممنوع طول البطولة</option>
+              <option value="allow">مسموح</option>
+            </select>
+          </label>
+
+          <label id="repeatWindowWrap" class="pill">فترة منع:
+            <input id="repeatWindowInput" class="mini" type="number" min="1" max="20" step="1" style="width:90px" />
+          </label>
+        </div>
+
+        <div class="row" style="margin-top:8px">
+          <label class="pill">Bonus:
+            <select id="bonusModeSelect" class="mini">
+              <option value="off">OFF</option>
+              <option value="simple">عادي (سلسلة)</option>
+              <option value="advanced">متقدم (سلسلة + مفاجأة)</option>
+            </select>
+          </label>
+
+          <label class="pill">قيمة البونس:
+            <input id="bonusValueInput" class="mini" type="number" step="0.5" style="width:110px" />
+          </label>
+
+          <label class="pill">سلسلة:
+            <input id="streakNeedInput" class="mini" type="number" min="2" step="1" style="width:110px" />
+          </label>
+
+          <label class="pill">فرق المفاجأة:
+            <input id="upsetDiffInput" class="mini" type="number" min="1" step="1" style="width:140px" />
+          </label>
+        </div>
+
+        <div class="hint muted" style="margin-top:10px">
+          الأبيض/الأسود: أول مرة عشوائي، بعدها يحاول يبدّل اللون عن آخر مباراة، وإذا الاثنين نفس اللون يرجع عشوائي.
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card" style="background: rgba(255,255,255,.02); box-shadow:none">
+          <div class="row between">
+            <h3 style="margin:0">المتسابقون</h3>
+            <div class="row" style="margin:0">
+              <span class="pill">عددهم: <b id="playersCountTxt">0</b></span>
+              <span class="pill">النظام: <b id="sysTxt">—</b></span>
+              <span class="pill">Swiss: <b id="swissRoundTxt">—</b></span>
+            </div>
+          </div>
+
+          <div class="scrollX">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th><th>الاسم</th><th>PIN</th><th>Rating</th><th>نقاط</th><th>Wins</th><th>آخر لون</th><th>حالة</th><th>حذف</th>
+                </tr>
+              </thead>
+              <tbody id="playersTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="background: rgba(255,255,255,.02); box-shadow:none">
+          <div class="row between">
+            <h3 style="margin:0">قائمة الانتظار</h3>
+            <span class="pill">عددهم: <b id="waitCountTxt">0</b></span>
+          </div>
+
+          <div class="scrollX">
+            <table>
+              <thead>
+                <tr><th>الاسم</th><th>PIN (مؤقت)</th><th>Rating</th><th>حذف</th></tr>
+              </thead>
+              <tbody id="waitTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="background: rgba(255,255,255,.02); box-shadow:none">
+        <div class="row between">
+          <h3 style="margin:0">المباريات</h3>
+          <div class="row" style="margin:0">
+            <button id="forceMatchBtn" class="secondary mini">توليد مباراة (Arena)</button>
+            <button id="makeSwissRoundBtn" class="secondary mini">إنشاء الجولة (Swiss)</button>
+            <button id="endBtn" class="danger mini">إنهاء + المراكز</button>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:8px">
+          <span class="pill">جارية: <b id="ongoingCountTxt">0</b></span>
+          <span class="pill">مسجلة: <b id="loggedCountTxt">0</b></span>
+        </div>
+
+        <div class="box" style="margin-top:10px">
+          <div class="badge">المباريات الجارية</div>
+          <div id="ongoingList" style="margin-top:8px; display:flex; flex-direction:column; gap:8px"></div>
+          <div id="ongoingEmpty" class="muted" style="margin-top:8px">لا يوجد.</div>
+        </div>
+      </div>
+
+      <div class="card" style="background: rgba(255,255,255,.02); box-shadow:none">
+        <div class="row between">
+          <h3 style="margin:0">تغيير PIN المنظّم</h3>
+        </div>
+        <div class="row">
+          <input id="oldPin" type="password" placeholder="PIN الحالي" />
+          <input id="newPin" type="password" placeholder="PIN الجديد" />
+          <button id="changePinBtn" class="ok">تغيير</button>
+          <button id="resetPinBtn" class="secondary">إرجاع إلى 7623</button>
+        </div>
+        <div class="muted" style="margin-top:8px">PIN محفوظ على نفس الجهاز (localStorage).</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Final modal -->
+  <div id="finalModalBack" class="modalBack">
+    <div class="modal">
+      <div class="row between">
+        <h3 style="margin:0">نتائج البطولة</h3>
+        <div class="row" style="margin:0">
+          <button id="copyFinalBtn" class="secondary">نسخ النتائج</button>
+          <button id="finalCloseBtn" class="secondary">إغلاق</button>
+        </div>
+      </div>
+      <div class="scrollX" style="margin-top:10px">
+        <table>
+          <thead><tr><th>#</th><th>الاسم</th><th>مقعد</th><th>PIN</th><th>Rating</th><th>نقاط</th><th>Wins</th></tr></thead>
+          <tbody id="finalBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  // ---------------- Themes (5) ----------------
+  const THEMES = [
+    { id:"dark_neon", name:"غامق نيوون", css:`:root{
+      --bg: radial-gradient(1200px 700px at 80% -10%, rgba(90,120,255,.35), transparent 60%),
+            radial-gradient(900px 600px at 10% 20%, rgba(0,220,255,.18), transparent 55%),
+            #0b1020;
+      --card: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.015));
+      --text:#e9ecff; --muted:#aab2d6; --border:rgba(255,255,255,.12);
+      --btn:#1e2a55; --btn2:#233164; --danger:#7a2233; --ok:#164a2d;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --focus: rgba(120,150,255,.6); --rowHover: rgba(255,255,255,.03);
+    }`},
+    { id:"light_clean", name:"فاتح نظيف", css:`:root{
+      --bg:#f6f7fb; --card:#ffffff; --text:#151a2d; --muted:#5b647f;
+      --border: rgba(20,30,60,.12);
+      --btn:#2f5bff; --btn2:#3a66ff; --danger:#ff3b5c; --ok:#1f8a52;
+      --shadow: 0 10px 30px rgba(20,30,60,.10);
+      --focus: rgba(47,91,255,.45); --rowHover: rgba(47,91,255,.06);
+    }
+    body{background:var(--bg); color:var(--text)}
+    input,select,button,textarea{background:#fff; color:#151a2d}
+    `},
+    { id:"sunset", name:"غروب", css:`:root{
+      --bg: radial-gradient(1100px 700px at 20% 0%, rgba(255,140,80,.28), transparent 55%),
+            radial-gradient(900px 600px at 90% 10%, rgba(255,70,140,.20), transparent 55%),
+            #0f0b14;
+      --card: rgba(255,255,255,.04);
+      --text:#fff1fb; --muted:#d5b9d3; --border: rgba(255,255,255,.14);
+      --btn:#4b1f3b; --btn2:#5a2546; --danger:#7a2233; --ok:#1a6a44;
+      --shadow: 0 10px 30px rgba(0,0,0,.40);
+      --focus: rgba(255,140,80,.55); --rowHover: rgba(255,140,80,.08);
+    }`},
+    { id:"emerald", name:"زمرد", css:`:root{
+      --bg: radial-gradient(1100px 700px at 70% -10%, rgba(0,255,180,.18), transparent 60%),
+            radial-gradient(900px 600px at 10% 20%, rgba(40,140,255,.14), transparent 55%),
+            #071318;
+      --card: rgba(255,255,255,.035);
+      --text:#eafff7; --muted:#a8d8c8; --border: rgba(255,255,255,.12);
+      --btn:#0d3b2c; --btn2:#0f4633; --danger:#6a1f2a; --ok:#1b6f49;
+      --shadow: 0 10px 30px rgba(0,0,0,.42);
+      --focus: rgba(0,255,180,.40); --rowHover: rgba(0,255,180,.07);
+    }`},
+    { id:"mono", name:"رمادي", css:`:root{
+      --bg:#101114; --card:#15171c; --text:#f2f3f5; --muted:#b6bcc8;
+      --border: rgba(255,255,255,.10);
+      --btn:#2a2f3a; --btn2:#313746; --danger:#5c2b32; --ok:#2a5a45;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --focus: rgba(200,205,220,.35); --rowHover: rgba(255,255,255,.03);
+    }`}
+  ];
+
+  const KEY = "jxo_chess_orgonly_v1";
+  const PIN_KEY = "jxo_chess_pin_admin";
+
+  const $ = (id) => document.getElementById(id);
+  const themeStyle = $("themeStyle");
+
+  const freshState = () => ({
+    themeId: "dark_neon",
+
+    system: "arena",           // arena | swiss
+    swissRounds: 7,
+    swissRound: 0,
+
+    maxPlayers: 20,
+
+    pairing: "rating",         // random | rating  (Arena)
+    repeatPolicy: "lastN",     // lastN | never | allow
+    repeatWindow: 3,
+
+    bonusMode: "off",
+    bonusValue: 0.5,
+    streakNeed: 2,
+    upsetDiff: 2,
+
+    players: [],               // {slot,name,pin,rating,score,wins,status,streakWins,pending,oppRatingsSum,oppCount,recentOpps,lastColor}
+    waitlist: [],              // {name,rating,pinTemp,at}
+    ongoing: [],               // {id,a,b,white,black,createdAt, round?:number}
+    history: [],               // {a,b,res,at, white,black, round?:number}
+    ended: false
+  });
+
+  const loadState = () => {
+    try{
+      const raw = localStorage.getItem(KEY);
+      if(!raw) return freshState();
+      const s = JSON.parse(raw);
+      return { ...freshState(), ...s };
+    }catch{
+      return freshState();
+    }
+  };
+
+  let state = loadState();
+
+  const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+  const getAdminPin = () => localStorage.getItem(PIN_KEY) || "7623";
+  const setAdminPin = (pin) => localStorage.setItem(PIN_KEY, pin);
+
+  const norm = (s) => (s || "").trim();
+  const esc = (s) => String(s).replace(/[&<>"']/g, ch => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[ch]));
+  const now = () => Date.now();
+  const scoreFmt = (x) => Number.isInteger(x) ? String(x) : x.toFixed(1);
+
+  function applyTheme(themeId){
+    const t = THEMES.find(x => x.id === themeId) || THEMES[0];
+    themeStyle.textContent = t.css;
+    state.themeId = t.id;
+  }
+
+  function findPlayerByName(name){ return state.players.find(p => p.name === name) || null; }
+
+  function allPinsSet(){
+    const s = new Set();
+    for(const p of state.players) s.add(p.pin);
+    for(const w of state.waitlist) s.add(w.pinTemp);
+    return s;
+  }
+
+  function genUnique4DigitPin(){
+    const used = allPinsSet();
+    for(let i=0;i<8000;i++){
+      const n = Math.floor(Math.random() * 10000);
+      const pin = String(n).padStart(4,"0");
+      if(!used.has(pin)) return pin;
+    }
+    return String(Math.floor(Math.random()*10000)).padStart(4,"0");
+  }
+
+  function usedSlotsSet(){ return new Set(state.players.map(p => p.slot)); }
+  function nextFreeSlot(){
+    const used = usedSlotsSet();
+    for(let s=1; s<=state.maxPlayers; s++){
+      if(!used.has(s)) return s;
+    }
+    return null;
+  }
+
+  function promoteOneToSlot(slot){
+    if(state.waitlist.length === 0) return null;
+    const w = state.waitlist.shift();
+    const newPin = genUnique4DigitPin();
+
+    state.players.push({
+      slot,
+      name: w.name,
+      pin: newPin,
+      rating: w.rating,
+      score: 0,
+      wins: 0,
+      status: "ready",
+      streakWins: 0,
+      pending: false,
+      oppRatingsSum: 0,
+      oppCount: 0,
+      recentOpps: [],
+      lastColor: null
+    });
+    return { w, newPin };
+  }
+
+  function promoteFromWaitlistToFreeSlots(){
+    while(state.waitlist.length > 0){
+      const slot = nextFreeSlot();
+      if(slot === null) break;
+      promoteOneToSlot(slot);
+    }
+  }
+
+  function removePlayer(name){
+    const p = findPlayerByName(name);
+    if(!p) return;
+
+    // cancel match
+    const match = state.ongoing.find(m => m.a === name || m.b === name);
+    if(match) cancelOngoing(match.id);
+
+    state.players = state.players.filter(x => x.name !== name);
+
+    // promote into same slot
+    promoteOneToSlot(p.slot);
+
+    save(); renderAll();
+  }
+
+  // --------- Repeat policy ----------
+  function canPlay(aName, bName){
+    if(aName === bName) return false;
+    const a = findPlayerByName(aName);
+    const b = findPlayerByName(bName);
+    if(!a || !b) return false;
+    if(a.status !== "ready" || b.status !== "ready") return false;
+
+    const pol = state.repeatPolicy;
+    if(pol === "allow") return true;
+
+    if(pol === "never"){
+      const had = state.history.some(h =>
+        (h.a === aName && h.b === bName) || (h.a === bName && h.b === aName)
+      );
+      return !had;
+    }
+
+    const N = Math.max(1, Number(state.repeatWindow) || 3);
+    const tailA = (a.recentOpps || []).slice(-N);
+    const tailB = (b.recentOpps || []).slice(-N);
+    if(tailA.includes(bName)) return false;
+    if(tailB.includes(aName)) return false;
+    return true;
+  }
+
+  // --------- Colors ----------
+  function assignColors(aName, bName){
+    const a = findPlayerByName(aName);
+    const b = findPlayerByName(bName);
+    const aLast = a?.lastColor ?? null;
+    const bLast = b?.lastColor ?? null;
+
+    if(!aLast || !bLast || aLast === bLast){
+      return (Math.random() < 0.5)
+        ? { white: aName, black: bName }
+        : { white: bName, black: aName };
+    }
+
+    if(aLast === "B" && bLast === "W") return { white: aName, black: bName };
+    if(aLast === "W" && bLast === "B") return { white: bName, black: aName };
+
+    return (Math.random() < 0.5)
+      ? { white: aName, black: bName }
+      : { white: bName, black: aName };
+  }
+
+  // --------- Create match ----------
+  function createMatch(a,b, round=null){
+    const id = `${now()}_${Math.random().toString(16).slice(2)}`;
+    const colors = assignColors(a,b);
+
+    state.ongoing.unshift({
+      id, a, b,
+      white: colors.white,
+      black: colors.black,
+      createdAt: now(),
+      round
+    });
+
+    const pa = findPlayerByName(a);
+    const pb = findPlayerByName(b);
+    if(pa) pa.status = "busy";
+    if(pb) pb.status = "busy";
+  }
+
+  // --------- Arena matchmaking ----------
+  function eligiblePairsReady(){
+    const ready = state.players.filter(p => p.status === "ready");
+    const pairs = [];
+    for(let i=0;i<ready.length;i++){
+      for(let j=i+1;j<ready.length;j++){
+        const a = ready[i].name, b = ready[j].name;
+        if(canPlay(a,b)) pairs.push([a,b]);
+      }
+    }
+    return pairs;
+  }
+
+  function pickPairArena(){
+    const pairs = eligiblePairsReady();
+    if(pairs.length === 0) return null;
+
+    if(state.pairing === "random"){
+      return pairs[Math.floor(Math.random()*pairs.length)];
+    }
+
+    const readyNames = state.players.filter(p=>p.status==="ready").map(p=>p.name);
+    const anchor = readyNames[Math.floor(Math.random()*readyNames.length)];
+    const anchorP = findPlayerByName(anchor);
+    if(!anchorP) return pairs[Math.floor(Math.random()*pairs.length)];
+
+    const opps = readyNames.filter(n => n !== anchor && canPlay(anchor, n));
+    if(opps.length === 0) return pairs[Math.floor(Math.random()*pairs.length)];
+
+    const rA = anchorP.rating ?? 1000;
+    let best = opps[0];
+    let bestDiff = Math.abs((findPlayerByName(best)?.rating ?? 1000) - rA);
+    for(const o of opps.slice(1)){
+      const diff = Math.abs((findPlayerByName(o)?.rating ?? 1000) - rA);
+      if(diff < bestDiff){
+        bestDiff = diff;
+        best = o;
+      }
+    }
+    return [anchor, best];
+  }
+
+  function runArenaMatchmaking(){
+    if(state.ended) return;
+    if(state.system !== "arena") return;
+
+    let safety = 0;
+    while(true){
+      const pair = pickPairArena();
+      if(!pair) break;
+      createMatch(pair[0], pair[1], null);
+      safety++;
+      if(safety > 300) break;
+    }
+  }
+
+  // --------- Swiss ----------
+  function swissSort(){
+    return state.players.slice().sort((p,q) =>
+      (q.score - p.score) ||
+      ((q.rating ?? 0) - (p.rating ?? 0)) ||
+      (p.slot - q.slot)
+    );
+  }
+
+  function swissPickPairsForRound(){
+    const list = swissSort().filter(p => p.status === "ready");
+    const pairs = [];
+    const used = new Set();
+
+    let byePlayer = null;
+    if(list.length % 2 === 1){
+      for(let i=list.length-1; i>=0; i--){
+        const name = list[i].name;
+        const hadBye = state.history.some(h =>
+          (h.a === name && h.b === "BYE") || (h.b === name && h.a === "BYE")
+        );
+        if(!hadBye){ byePlayer = list[i]; break; }
+      }
+      if(!byePlayer) byePlayer = list[list.length-1];
+      used.add(byePlayer.name);
+    }
+
+    for(let i=0;i<list.length;i++){
+      const a = list[i].name;
+      if(used.has(a)) continue;
+
+      let found = null;
+      for(let j=i+1;j<list.length;j++){
+        const b = list[j].name;
+        if(used.has(b)) continue;
+        if(canPlay(a,b)){ found = b; break; }
+      }
+      if(!found){
+        for(let j=i+1;j<list.length;j++){
+          const b = list[j].name;
+          if(used.has(b)) continue;
+          found = b; break;
+        }
+      }
+
+      if(found){
+        used.add(a); used.add(found);
+        pairs.push([a, found]);
+      }
+    }
+
+    return { pairs, byePlayer };
+  }
+
+  function swissCreateRound(){
+    if(state.ended) return alert("البطولة منتهية.");
+    if(state.system !== "swiss") return alert("حوّل النظام إلى Swiss أول.");
+    if(state.ongoing.length > 0) return alert("لازم تخلص مباريات الجولة الحالية أول.");
+    if(state.swissRound >= state.swissRounds) return alert("وصلت لآخر جولة.");
+
+    state.swissRound += 1;
+    const { pairs, byePlayer } = swissPickPairsForRound();
+
+    for(const [a,b] of pairs){
+      createMatch(a,b, state.swissRound);
+    }
+
+    if(byePlayer){
+      byePlayer.score += 1;
+      byePlayer.wins += 1;
+      byePlayer.recentOpps = (byePlayer.recentOpps || []).concat(["BYE"]);
+      state.history.unshift({ a: byePlayer.name, b: "BYE", res:"A", at: now(), white:null, black:null, round: state.swissRound });
+    }
+
+    save(); renderAll();
+  }
+
+  // --------- Finalize match by organizer ----------
+  function finalizeMatch(matchId, finalRes){
+    const match = state.ongoing.find(m => m.id === matchId);
+    if(!match) return;
+
+    // remove
+    state.ongoing = state.ongoing.filter(m => m.id !== matchId);
+
+    const a = findPlayerByName(match.a);
+    const b = findPlayerByName(match.b);
+    if(!a || !b) return;
+
+    a.status = "ready"; b.status = "ready";
+
+    let scoreA=0, scoreB=0;
+    if(finalRes === "A"){ scoreA=1; scoreB=0; }
+    else if(finalRes === "B"){ scoreA=0; scoreB=1; }
+    else { scoreA=0.5; scoreB=0.5; }
+
+    const aWon = (finalRes === "A");
+    const bWon = (finalRes === "B");
+
+    if(aWon){ a.wins += 1; a.streakWins += 1; b.streakWins = 0; }
+    else if(bWon){ b.wins += 1; b.streakWins += 1; a.streakWins = 0; }
+    else { a.streakWins = 0; b.streakWins = 0; }
+
+    let bonusA = 0, bonusB = 0;
+    if(state.bonusMode !== "off"){
+      const BV = Number(state.bonusValue) || 0.5;
+      const need = Math.max(2, Number(state.streakNeed) || 2);
+
+      if(aWon && a.streakWins >= need) bonusA += BV;
+      if(bWon && b.streakWins >= need) bonusB += BV;
+
+      if(state.bonusMode === "advanced"){
+        const diffNeed = Math.max(1, Number(state.upsetDiff) || 2);
+        const preA = a.score;
+        const preB = b.score;
+        if(aWon && (preB - preA) >= diffNeed) bonusA += BV;
+        if(bWon && (preA - preB) >= diffNeed) bonusB += BV;
+      }
+    }
+
+    a.score += scoreA + bonusA;
+    b.score += scoreB + bonusB;
+
+    a.oppRatingsSum += b.rating; a.oppCount += 1;
+    b.oppRatingsSum += a.rating; b.oppCount += 1;
+
+    a.recentOpps = (a.recentOpps || []).concat([b.name]);
+    b.recentOpps = (b.recentOpps || []).concat([a.name]);
+
+    // colors
+    const pW = findPlayerByName(match.white);
+    const pB = findPlayerByName(match.black);
+    if(pW) pW.lastColor = "W";
+    if(pB) pB.lastColor = "B";
+
+    state.history.unshift({
+      a: a.name, b: b.name, res: finalRes, at: now(),
+      white: match.white ?? null,
+      black: match.black ?? null,
+      round: match.round ?? null
+    });
+
+    promoteFromWaitlistToFreeSlots();
+    runArenaMatchmaking();
+    save(); renderAll();
+  }
+
+  function cancelOngoing(matchId){
+    const idx = state.ongoing.findIndex(m => m.id === matchId);
+    if(idx === -1) return;
+    const m = state.ongoing[idx];
+
+    const a = findPlayerByName(m.a);
+    const b = findPlayerByName(m.b);
+    if(a) a.status = "ready";
+    if(b) b.status = "ready";
+
+    state.ongoing.splice(idx,1);
+    runArenaMatchmaking();
+  }
+
+  // --------- Ranking ----------
+  function oppAvgRating(p){ return p.oppCount ? (p.oppRatingsSum / p.oppCount) : 0; }
+  function sortPlayers(players){
+    return players.slice().sort((p,q) =>
+      (q.score - p.score) ||
+      (q.wins - p.wins) ||
+      (oppAvgRating(q) - oppAvgRating(p)) ||
+      ((q.rating ?? 0) - (p.rating ?? 0)) ||
+      (p.slot - q.slot)
+    );
+  }
+
+  // --------- Add players ----------
+  function addOne(name, rating){
+    name = norm(name);
+    if(!name) return { ok:false, msg:"اسم فاضي" };
+    if(findPlayerByName(name)) return { ok:false, msg:"الاسم موجود" };
+
+    rating = Math.max(0, Math.round(Number(rating) || 1000));
+
+    const slot = nextFreeSlot();
+    if(slot !== null){
+      const pin = genUnique4DigitPin();
+      state.players.push({
+        slot, name, pin, rating,
+        score: 0, wins: 0,
+        status: "ready",
+        streakWins: 0,
+        pending: false,
+        oppRatingsSum: 0,
+        oppCount: 0,
+        recentOpps: [],
+        lastColor: null
+      });
+      return { ok:true, where:"players", pin, slot };
+    }else{
+      const pinTemp = genUnique4DigitPin();
+      state.waitlist.push({ name, rating, pinTemp, at: now() });
+      return { ok:true, where:"waitlist", pin:pinTemp, slot:null };
+    }
+  }
+
+  // --------- Render ----------
+  function renderAdmin(){
+    $("playersCountTxt").textContent = String(state.players.length);
+    $("waitCountTxt").textContent = String(state.waitlist.length);
+    $("ongoingCountTxt").textContent = String(state.ongoing.length);
+    $("loggedCountTxt").textContent = String(state.history.length);
+
+    $("sysTxt").textContent = state.system.toUpperCase();
+    $("swissRoundTxt").textContent = `${state.swissRound}/${state.swissRounds}`;
+
+    $("systemSelect").value = state.system;
+    $("swissRoundsInput").value = String(state.swissRounds);
+    $("maxPlayersInput").value = String(state.maxPlayers);
+    $("pairingSelect").value = state.pairing;
+    $("repeatPolicySelect").value = state.repeatPolicy;
+    $("repeatWindowInput").value = String(state.repeatWindow);
+    $("repeatWindowWrap").style.display = (state.repeatPolicy === "lastN") ? "inline-flex" : "none";
+    $("bonusModeSelect").value = state.bonusMode;
+    $("bonusValueInput").value = String(state.bonusValue);
+    $("streakNeedInput").value = String(state.streakNeed);
+    $("upsetDiffInput").value = String(state.upsetDiff);
+
+    // players
+    const pt = $("playersTbody");
+    pt.innerHTML = "";
+    const bySlot = state.players.slice().sort((a,b) => a.slot - b.slot);
+    for(const p of bySlot){
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><b>${p.slot}</b></td>
+        <td>${esc(p.name)}</td>
+        <td><code>${p.pin}</code></td>
+        <td><input class="mini" type="number" min="0" step="10" value="${p.rating}" style="width:110px"></td>
+        <td><b>${scoreFmt(p.score)}</b></td>
+        <td>${p.wins}</td>
+        <td>${p.lastColor==="W"?"أبيض":p.lastColor==="B"?"أسود":"—"}</td>
+        <td>${p.status === "ready" ? "✅ جاهز" : "🎮 يلعب"}</td>
+        <td><button class="mini danger">حذف</button></td>
+      `;
+      tr.querySelector("input").addEventListener("change", (e) => {
+        p.rating = Math.max(0, Math.round(Number(e.target.value) || 1000));
+        save(); renderAll();
+      });
+      tr.querySelector("button").addEventListener("click", () => {
+        if(confirm(`حذف ${p.name}؟`)) removePlayer(p.name);
+      });
+      pt.appendChild(tr);
+    }
+
+    // waitlist
+    const wt = $("waitTbody");
+    wt.innerHTML = "";
+    for(const w of state.waitlist){
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${esc(w.name)}</td>
+        <td><code>${w.pinTemp}</code></td>
+        <td>${w.rating}</td>
+        <td><button class="mini danger">حذف</button></td>
+      `;
+      tr.querySelector("button").addEventListener("click", () => {
+        if(confirm(`حذف ${w.name} من الانتظار؟`)){
+          state.waitlist = state.waitlist.filter(x => x.pinTemp !== w.pinTemp);
+          save(); renderAll();
+        }
+      });
+      wt.appendChild(tr);
+    }
+
+    // ongoing
+    const ol = $("ongoingList");
+    ol.innerHTML = "";
+    $("ongoingEmpty").style.display = state.ongoing.length ? "none" : "block";
+
+    for(const m of state.ongoing){
+      const a = findPlayerByName(m.a);
+      const b = findPlayerByName(m.b);
+
+      const div = document.createElement("div");
+      div.className = "match";
+      div.innerHTML = `
+        <div class="row between">
+          <div>
+            <span class="badge">أبيض: <b>${esc(m.white)}</b></span>
+            <span class="badge">أسود: <b>${esc(m.black)}</b></span>
+            <span class="badge">${esc(m.a)} (${scoreFmt(a?.score ?? 0)})</span>
+            <span class="badge">VS</span>
+            <span class="badge">${esc(m.b)} (${scoreFmt(b?.score ?? 0)})</span>
+            ${m.round ? `<span class="badge">Round ${m.round}</span>` : ``}
+          </div>
+
+          <div class="row" style="margin:0">
+            <button class="mini ok" data-res="A">${esc(m.a)} فاز</button>
+            <button class="mini secondary" data-res="D">تعادل</button>
+            <button class="mini ok" data-res="B">${esc(m.b)} فاز</button>
+            <button class="mini danger" data-cancel="1">إلغاء</button>
+          </div>
+        </div>
+      `;
+
+      div.querySelectorAll("button[data-res]").forEach(btn=>{
+        btn.addEventListener("click", ()=>{
+          const r = btn.getAttribute("data-res");
+          finalizeMatch(m.id, r);
+        });
+      });
+
+      div.querySelector("button[data-cancel]").addEventListener("click", ()=>{
+        if(confirm("إلغاء المباراة؟")){
+          cancelOngoing(m.id);
+          save(); renderAll();
+        }
+      });
+
+      ol.appendChild(div);
+    }
+  }
+
+  function renderFinalModal(){
+    const body = $("finalBody");
+    body.innerHTML = "";
+    const ranked = sortPlayers(state.players);
+    ranked.forEach((p, idx) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><b>${idx+1}</b></td>
+        <td>${esc(p.name)}</td>
+        <td>${p.slot}</td>
+        <td><code>${p.pin}</code></td>
+        <td>${p.rating}</td>
+        <td><b>${scoreFmt(p.score)}</b></td>
+        <td>${p.wins}</td>
+      `;
+      body.appendChild(tr);
+    });
+  }
+
+  function renderAll(){
+    applyTheme(state.themeId);
+    promoteFromWaitlistToFreeSlots();
+    runArenaMatchmaking();
+    renderAdmin();
+    save();
+  }
+
+  // --------- UI wiring ----------
+  function initThemeSelect(){
+    const sel = $("themeSelect");
+    sel.innerHTML = "";
+    for(const t of THEMES){
+      const opt = document.createElement("option");
+      opt.value = t.id;
+      opt.textContent = t.name;
+      sel.appendChild(opt);
+    }
+    sel.value = state.themeId;
+    sel.onchange = () => {
+      state.themeId = sel.value;
+      renderAll();
+    };
+  }
+
+  function wire(){
+    // login
+    $("adminLoginBtn").addEventListener("click", () => {
+      if($("pinInput").value === getAdminPin()){
+        $("adminPanel").classList.remove("hidden");
+        $("adminLogoutBtn").classList.remove("hidden");
+        $("pinInput").value = "";
+        renderAll();
+      }else alert("PIN خطأ");
+    });
+    $("adminLogoutBtn").addEventListener("click", () => {
+      $("adminPanel").classList.add("hidden");
+      $("adminLogoutBtn").classList.add("hidden");
+    });
+
+    // add single
+    $("addPlayerBtn").addEventListener("click", () => {
+      const name = $("addName").value;
+      const rating = $("addRating").value;
+      const res = addOne(name, rating);
+      if(!res.ok) return alert(res.msg);
+      $("addName").value = "";
+      $("addRating").value = "";
+      renderAll();
+    });
+
+    // bulk add
+    $("bulkAddBtn").addEventListener("click", () => {
+      const text = $("bulkText").value.trim();
+      if(!text) return;
+
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let ok=0, bad=0;
+      const errs = [];
+
+      for(const line of lines){
+        const parts = line.split(",");
+        const name = (parts[0] || "").trim();
+        const rating = (parts[1] || "").trim();
+        const r = addOne(name, rating);
+        if(r.ok) ok++;
+        else { bad++; errs.push(`${name||"(سطر)"}: ${r.msg}`); }
+      }
+
+      renderAll();
+      alert(`تمت إضافة: ${ok}\nفشل: ${bad}${bad?("\n\n"+errs.slice(0,8).join("\n")):""}`);
+    });
+
+    $("bulkClearBtn").addEventListener("click", () => {
+      $("bulkText").value = "";
+    });
+
+    // settings
+    $("repeatPolicySelect").addEventListener("change", () => {
+      $("repeatWindowWrap").style.display = ($("repeatPolicySelect").value === "lastN") ? "inline-flex" : "none";
+    });
+
+    $("saveSettingsBtn").addEventListener("click", () => {
+      state.system = $("systemSelect").value;
+      state.swissRounds = Math.max(1, Math.round(Number($("swissRoundsInput").value) || 7));
+      state.maxPlayers = Math.max(2, Math.round(Number($("maxPlayersInput").value) || 20));
+      state.pairing = $("pairingSelect").value;
+      state.repeatPolicy = $("repeatPolicySelect").value;
+      state.repeatWindow = Math.max(1, Math.round(Number($("repeatWindowInput").value) || 3));
+      state.bonusMode = $("bonusModeSelect").value;
+      state.bonusValue = Number($("bonusValueInput").value) || 0.5;
+      state.streakNeed = Math.max(2, Math.round(Number($("streakNeedInput").value) || 2));
+      state.upsetDiff = Math.max(1, Math.round(Number($("upsetDiffInput").value) || 2));
+      state.themeId = $("themeSelect").value;
+
+      promoteFromWaitlistToFreeSlots();
+      renderAll();
+      alert("تم حفظ الإعدادات ✅");
+    });
+
+    $("resetAllBtn").addEventListener("click", () => {
+      if(!confirm("أكيد تبغى تصفّر كل شيء؟")) return;
+      state = freshState();
+      save();
+      initThemeSelect();
+      renderAll();
+    });
+
+    // force arena match
+    $("forceMatchBtn").addEventListener("click", () => {
+      if(state.system !== "arena") return alert("هذا الزر لـ Arena فقط.");
+      const pair = pickPairArena();
+      if(!pair) return alert("ما فيه لاعبين جاهزين مناسبين الآن.");
+      createMatch(pair[0], pair[1], null);
+      renderAll();
+    });
+
+    // swiss round
+    $("makeSwissRoundBtn").addEventListener("click", () => {
+      swissCreateRound();
+    });
+
+    // pin change
+    $("changePinBtn").addEventListener("click", () => {
+      const oldP = $("oldPin").value;
+      const newP = $("newPin").value;
+      if(oldP !== getAdminPin()) return alert("PIN الحالي غير صحيح");
+      if(!newP || newP.length < 4) return alert("PIN الجديد لازم يكون 4 أرقام أو أكثر");
+      setAdminPin(newP);
+      $("oldPin").value = "";
+      $("newPin").value = "";
+      alert("تم تغيير PIN ✅");
+    });
+
+    $("resetPinBtn").addEventListener("click", () => {
+      setAdminPin("7623");
+      alert("تم إرجاع PIN إلى 7623 ✅");
+    });
+
+    // copy pins
+    $("copyPinsBtn").addEventListener("click", () => {
+      const bySlot = state.players.slice().sort((a,b)=>a.slot-b.slot);
+      const lines = bySlot.map(p => `${p.slot}) ${p.name} - PIN: ${p.pin} - Rating: ${p.rating}`);
+      navigator.clipboard.writeText(lines.join("\n"))
+        .then(()=>alert("تم نسخ قائمة PIN ✅"))
+        .catch(()=>alert("المتصفح منع النسخ."));
+    });
+
+    // export csv
+    $("exportCsvBtn").addEventListener("click", () => {
+      const bySlot = state.players.slice().sort((a,b)=>a.slot-b.slot);
+      const rows = ["slot,name,pin,rating,score,wins,lastColor,status"];
+      for(const p of bySlot){
+        rows.push([p.slot, `"${p.name.replaceAll('"','""')}"`, p.pin, p.rating, scoreFmt(p.score), p.wins, (p.lastColor||""), p.status].join(","));
+      }
+      const csv = rows.join("\n");
+      navigator.clipboard.writeText(csv)
+        .then(()=>alert("تم نسخ CSV للحافظة ✅ (الصقه في Excel/Sheets)"))
+        .catch(()=>alert("المتصفح منع النسخ."));
+    });
+
+    // end
+    $("endBtn").addEventListener("click", () => {
+      state.ended = true;
+      renderFinalModal();
+      $("finalModalBack").style.display = "flex";
+      save();
+    });
+
+    $("finalCloseBtn").addEventListener("click", () => {
+      $("finalModalBack").style.display = "none";
+    });
+    $("finalModalBack").addEventListener("click", (e) => {
+      if(e.target === $("finalModalBack")) $("finalModalBack").style.display = "none";
+    });
+
+    $("copyFinalBtn").addEventListener("click", () => {
+      const ranked = sortPlayers(state.players);
+      const lines = ["Rank,Slot,Name,Pin,Rating,Score,Wins"];
+      ranked.forEach((p,i) => {
+        lines.push(`${i+1},${p.slot},"${p.name.replaceAll('"','""')}",${p.pin},${p.rating},${scoreFmt(p.score)},${p.wins}`);
+      });
+      navigator.clipboard.writeText(lines.join("\n"))
+        .then(()=>alert("تم نسخ النتائج ✅"))
+        .catch(()=>alert("ما قدرت أنسخ (المتصفح منع)."));
+    });
+  }
+
+  function init(){
+    initThemeSelect();
+    wire();
+    renderAll();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
